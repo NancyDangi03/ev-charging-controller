@@ -1,3 +1,5 @@
+TARGET = 80
+
 def charge_one_minute(battery):
     # returns the new battery % after ONE minute of charging
     if battery < 80:

@@ -1,10 +1,19 @@
 import math
 
-fleet = [
-    {"name": "Van-1", "battery": 25, "departure_hour": 7, "waiting_min": 30},
-    {"name": "Van-2", "battery": 80, "departure_hour": 9, "waiting_min": 5},
-    {"name": "Van-3", "battery": 10, "departure_hour": 6, "waiting_min": 60},
-]
+def make_vehicle(name, battery, arrival, departure):
+    return {"name": name, "battery": battery,
+            "arrival_minute": arrival, "departure_minute": departure,
+            "waiting_min": 0, "plugged": False,
+            "left": False, "final_battery": None}
+
+def make_fleet():
+    return [
+        make_vehicle("Van-1", 40, 300, 480),
+        make_vehicle("Van-2", 45, 300, 500),
+        make_vehicle("Van-3", 20, 330, 390),   # urgent newcomer
+        make_vehicle("Van-4", 30, 330, 450),
+    ]
+
 
 def find_most_urgent(fleet):
     most_urgent = None
@@ -19,8 +28,8 @@ def get_urgent(fleet):
     
     urgent = []
     for v in fleet:
-        if(v["battery"] < 30 and v["departure_hour"] < 8):
+        if(v["battery"] < 30 and v["departure_minute"] < 480):
             urgent.append(v["name"])
     return urgent
 
-print(get_urgent(fleet))
+print(get_urgent(make_fleet()))
