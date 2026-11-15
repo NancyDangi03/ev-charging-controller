@@ -1,10 +1,10 @@
-from fleet import make_fleet, make_vehicle
+from fleet import make_fleet, make_vehicle, make_random_fleet
 from controller import run_day, run_one_minute, finish_day
-from scoring import rank_fcfs
+from scoring import rank_fcfs, rank_fleet
 from battery import TARGET
 
 START = 300
-END = 619
+END = 700
 NUM_CHARGERS = 2
 
 # Compare the hybrid bonus values on the same fleet
@@ -58,3 +58,24 @@ print("FCFS  ", summarize(fleet))
 
 fleet = run_day(make_fleet(), START, END, NUM_CHARGERS, sticky=False, stick_bonus=30)
 print("Hybrid", summarize(fleet))
+
+def average_results(rule_kwargs, num_chargers, runs=100):
+    total_under = 0
+    total_shortfall = 0
+    total_wait = 0
+    for seed in range(runs):
+        fleet = make_random_fleet(seed)
+        run_day(fleet, 300, 700, num_chargers, **rule_kwargs)
+        under, shortfall, wait = summarize(fleet)
+        total_under += under
+        total_shortfall += shortfall
+        total_wait += wait
+    return (round(total_under / runs, 2),
+            round(total_shortfall / runs, 1),
+            round(total_wait / runs, 1))
+
+fcfs_rule   = dict(sticky=True,  stick_bonus=0,  rank_function=rank_fcfs)
+hybrid_rule = dict(sticky=False, stick_bonus=30, rank_function=rank_fleet)
+
+print("FCFS  ", average_results(fcfs_rule, 3))
+print("Hybrid", average_results(hybrid_rule, 3))
