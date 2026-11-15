@@ -1,5 +1,7 @@
 from fleet import make_fleet, make_vehicle
 from controller import run_day, run_one_minute, finish_day
+from scoring import rank_fcfs
+from battery import TARGET
 
 START = 300
 END = 619
@@ -35,3 +37,24 @@ def count_plug_changes(bonus):
 
 for bonus in (0, 30, 100, 1000):
     print(bonus, count_plug_changes(bonus))
+
+fleet = run_day(make_fleet(), START, END, NUM_CHARGERS, sticky=True, stick_bonus=0, rank_function=rank_fcfs)
+print("FCFS", [round(v["final_battery"], 1) for v in fleet])
+
+def summarize(fleet):
+    under_target = 0
+    shortfall = 0
+    total_waiting_time = 0
+    for v in fleet:
+        total_waiting_time += v["waiting_min"]        # every vehicle counts
+        if v["final_battery"] < TARGET:
+            under_target += 1
+            shortfall += TARGET - v["final_battery"]
+    avg_waiting_time = total_waiting_time / len(fleet)
+    return under_target, shortfall, avg_waiting_time
+
+fleet = run_day(make_fleet(), START, END, NUM_CHARGERS, sticky=True, stick_bonus=0, rank_function=rank_fcfs)
+print("FCFS  ", summarize(fleet))
+
+fleet = run_day(make_fleet(), START, END, NUM_CHARGERS, sticky=False, stick_bonus=30)
+print("Hybrid", summarize(fleet))

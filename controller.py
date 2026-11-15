@@ -2,7 +2,7 @@ from battery import charge_one_minute, TARGET
 from scoring import rank_fleet
 
 
-def run_one_minute(fleet, now_minute, num_chargers, sticky=True, stick_bonus=0):
+def run_one_minute(fleet, now_minute, num_chargers, sticky=True, stick_bonus=0, rank_function=rank_fleet):
     # 1. departures first
     for v in fleet:
         if not v["left"] and now_minute >= v["departure_minute"]:
@@ -25,7 +25,7 @@ def run_one_minute(fleet, now_minute, num_chargers, sticky=True, stick_bonus=0):
         not_plugged = needs_charge
 
     free_plugs = max(0, num_chargers - len(holding))
-    ranked_others = rank_fleet(not_plugged, now_minute, stick_bonus)
+    ranked_others = rank_function(not_plugged, now_minute, stick_bonus)
 
     charging_now = holding + ranked_others[:free_plugs]
     waiting = ranked_others[free_plugs:]
@@ -51,8 +51,8 @@ def finish_day(fleet):
             v["final_battery"] = v["battery"]
 
 
-def run_day(fleet, start, end, num_chargers, sticky, stick_bonus):
+def run_day(fleet, start, end, num_chargers, sticky, stick_bonus, rank_function=rank_fleet):
     for minute in range(start, end):
-        run_one_minute(fleet, minute, num_chargers, sticky, stick_bonus)
+        run_one_minute(fleet, minute, num_chargers, sticky, stick_bonus, rank_function=rank_fleet)
     finish_day(fleet)
     return fleet

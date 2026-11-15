@@ -15,6 +15,11 @@ def rank_fleet(fleet, now_minute, stick_bonus=0):
         return priority_score(v, now_minute, stick_bonus)
     return sorted(fleet, key=score, reverse=True)
 
+def rank_fcfs(fleet, now_minute, stick_bonus=0):
+    def arrival(v):
+        return v["arrival_minute"]
+    return sorted(fleet, key=arrival)
+
 
 def slack_minutes(v, now_minute, target=TARGET):
     # spare minutes if charging started right now (negative = will leave under-charged)
