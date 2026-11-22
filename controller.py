@@ -53,6 +53,7 @@ def finish_day(fleet):
 
 def run_day(fleet, start, end, num_chargers, sticky, stick_bonus, rank_function=rank_fleet):
     for minute in range(start, end):
-        run_one_minute(fleet, minute, num_chargers, sticky, stick_bonus, rank_function)
+        run_one_minute(fleet, minute, num_chargers,
+                       sticky=sticky, stick_bonus=stick_bonus, rank_function=rank_function)
     finish_day(fleet)
     return fleet
