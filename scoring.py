@@ -35,3 +35,13 @@ def get_in_trouble(fleet, now_minute):
         if here and v["battery"] < TARGET and slack_minutes(v, now_minute) <= 0:
             in_trouble.append(v["name"])
     return in_trouble
+
+def make_rank_smart(penalty):
+    def rank_smart(fleet, now_minute, stick_bonus=0):
+        def score(v):
+            s = priority_score(v, now_minute, stick_bonus)
+            if slack_minutes(v, now_minute) < 0:
+                s = s - penalty
+            return s
+        return sorted(fleet, key=score, reverse=True)
+    return rank_smart

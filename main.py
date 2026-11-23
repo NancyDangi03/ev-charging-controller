@@ -1,6 +1,7 @@
 from fleet import make_fleet
 from controller import run_day
 from experiments import RULES, summarize, average_results, count_plug_changes
+from scoring import make_rank_smart
 
 START = 300
 END = 700
@@ -19,3 +20,7 @@ for name, rule in RULES.items():
 print("--- Plug changes: 3 identical vans, 1 charger ---")
 for bonus in (0, 30, 100, 1000):
     print(bonus, count_plug_changes(bonus))
+
+for penalty in (0, 25, 50, 100):
+    rule = dict(sticky=False, stick_bonus=30, rank_function=make_rank_smart(penalty))
+    print(penalty, average_results(rule, 3))
