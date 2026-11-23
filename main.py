@@ -10,9 +10,11 @@ for name, rule in RULES.items():
     fleet = run_day(make_fleet(), START, END, 2, **rule)
     print(name, summarize(fleet))
 
-print("--- 100 random fleets, 3 chargers (under 80%, shortfall, avg wait) ---")
+print("--- 100 random fleets, 3 chargers ---")
+print("rule | under 80% | shortfall | avg wait | avg lowest battery | avg vans under 50%")
 for name, rule in RULES.items():
-    print(name, average_results(rule, 3))
+    under, shortfall, wait, lowest, under_50 = average_results(rule, 3)
+    print(name, "|", under, "|", shortfall, "|", wait, "|", lowest, "|", under_50)
 
 print("--- Plug changes: 3 identical vans, 1 charger ---")
 for bonus in (0, 30, 100, 1000):

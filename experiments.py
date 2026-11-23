@@ -24,11 +24,18 @@ def summarize(fleet):
     avg_waiting_time = total_waiting_time / len(fleet)
     return under_target, shortfall, avg_waiting_time
 
+def worst_case(fleet):
+    lowest = min(v["final_battery"] for v in fleet)
+    under_50 = sum(1 for v in fleet if v["final_battery"] < 50)
+    return lowest, under_50
+
 
 def average_results(rule_kwargs, num_chargers, runs=100, start=300, end=700):
     total_under = 0
     total_shortfall = 0
     total_wait = 0
+    total_lowest = 0
+    total_under_50 = 0
     for seed in range(runs):
         fleet = make_random_fleet(seed)
         run_day(fleet, start, end, num_chargers, **rule_kwargs)
@@ -36,9 +43,15 @@ def average_results(rule_kwargs, num_chargers, runs=100, start=300, end=700):
         total_under += under
         total_shortfall += shortfall
         total_wait += wait
+        lowest, under_50 = worst_case(fleet)
+        total_lowest += lowest
+        total_under_50 += under_50
     return (round(total_under / runs, 2),
             round(total_shortfall / runs, 1),
-            round(total_wait / runs, 1))
+            round(total_wait / runs, 1),
+            round(total_lowest / runs, 1),
+            round(total_under_50 / runs, 2))
+
 
 
 def count_plug_changes(bonus):
