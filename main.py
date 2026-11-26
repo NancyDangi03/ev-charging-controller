@@ -1,7 +1,8 @@
 from fleet import make_fleet
 from controller import run_day
 from experiments import RULES, summarize, average_results, count_plug_changes
-from scoring import make_rank_smart
+from scoring import make_rank_smart, rank_fleet, rank_fcfs
+from power import share_power
 
 START = 300
 END = 700
@@ -23,4 +24,10 @@ for bonus in (0, 30, 100, 1000):
 
 for penalty in (0, 25, 50, 100):
     rule = dict(sticky=False, stick_bonus=30, rank_function=make_rank_smart(penalty))
-    print(penalty, average_results(rule, 3))
+
+hybrid_equal = dict(sticky=False, stick_bonus=30, rank_function=rank_fleet,
+                    station_limit_kw=14, share_mode="equal")
+hybrid_priority = dict(hybrid_equal, share_mode="priority")
+
+print("Hybrid, 14 kW, equal   ", average_results(hybrid_equal, 3))
+print("Hybrid, 14 kW, priority", average_results(hybrid_priority, 3))

@@ -2,13 +2,13 @@ TARGET = 80        # policy: stop charging a vehicle when it reaches this %
 SLOW_ABOVE = 80    # physics: above this %, charging slows down
 
 
-def charge_one_minute(battery):
-    # returns the new battery % after ONE minute of charging
+def charge_one_minute(battery, power_fraction=1.0):
+    # power_fraction: 1.0 = full speed, 0.5 = half speed
     if battery < SLOW_ABOVE:
         rate = 0.5
     else:
         rate = 0.2
-    return min(100, battery + rate)
+    return min(100, battery + rate * power_fraction)
 
 
 def minutes_to_reach(start, target):
