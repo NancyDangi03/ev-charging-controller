@@ -31,3 +31,9 @@ hybrid_priority = dict(hybrid_equal, share_mode="priority")
 
 print("Hybrid, 14 kW, equal   ", average_results(hybrid_equal, 3))
 print("Hybrid, 14 kW, priority", average_results(hybrid_priority, 3))
+
+fcfs_equal = dict(sticky=True, stick_bonus=0, rank_function=rank_fcfs,
+                  station_limit_kw=14, share_mode="equal")
+fcfs_priority = dict(fcfs_equal, share_mode="priority")
+print("FCFS, 14 kW, equal   ", average_results(fcfs_equal, 3))
+print("FCFS, 14 kW, priority", average_results(fcfs_priority, 3))
