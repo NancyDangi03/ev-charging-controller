@@ -3,6 +3,8 @@ from controller import run_day
 from experiments import RULES, summarize, average_results, count_plug_changes
 from scoring import make_rank_smart, rank_fleet, rank_fcfs
 from power import share_power
+import pandas as pd
+from experiments import sweep
 
 START = 300
 END = 700
@@ -37,3 +39,6 @@ fcfs_equal = dict(sticky=True, stick_bonus=0, rank_function=rank_fcfs,
 fcfs_priority = dict(fcfs_equal, share_mode="priority")
 print("FCFS, 14 kW, equal   ", average_results(fcfs_equal, 3))
 print("FCFS, 14 kW, priority", average_results(fcfs_priority, 3))
+
+table = pd.DataFrame(sweep((2, 3, 4), (None, 14)))
+print(table.to_string(index=False))

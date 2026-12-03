@@ -69,3 +69,17 @@ def count_plug_changes(bonus):
         previous = now
     finish_day(fleet)
     return changes, [round(v["final_battery"], 1) for v in fleet]
+
+def sweep(plug_options, limit_options, runs=100):
+    table = []
+    for plugs in plug_options:
+        for limit in limit_options:
+            for name, rule in RULES.items():
+                under, shortfall, wait, lowest, under_50 = average_results(
+                    dict(rule, station_limit_kw=limit, share_mode="equal"), plugs, runs)
+                table.append({"Plugs": plugs,
+                              "Limit (kW)": "none" if limit is None else limit,
+                              "Rule": name, "Vans under 80%": under,
+                              "Shortfall": shortfall, "Avg wait (min)": wait,
+                              "Lowest battery": lowest})
+    return table
