@@ -1,6 +1,4 @@
-__pycache__/
-*.pyc
 .venv/
-hello.py
-HANDOFF.md
-.vscode/
+__pycache__/
+*.joblib
+training_data.csv

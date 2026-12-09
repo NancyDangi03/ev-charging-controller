@@ -3,6 +3,7 @@ import streamlit as st
 
 from experiments import RULES, summarize, average_results
 from history import run_with_history, vans_table, clock
+import smart_tab   # NEW: the "Smart controller" tab lives in its own file
 
 st.set_page_config(page_title="EV Charging Controller", layout="wide")
 st.title("EV Charging Controller")
@@ -31,7 +32,8 @@ def get_run(name, seed, chargers, limit, mode):
 
 runs = {name: get_run(name, seed, num_chargers, limit_kw, share_mode) for name in RULES}
 
-tab_one, tab_compare, tab_inspect = st.tabs(["One rule", "Compare the four rules", "Inspect a minute"])
+tab_one, tab_compare, tab_inspect, tab_smart = st.tabs(
+    ["One rule", "Compare the four rules", "Inspect a minute", "Smart controller"])
 
 # ---------------- Tab 1: one rule ----------------
 with tab_one:
@@ -112,3 +114,7 @@ with tab_inspect:
     st.caption("Score = urgency (higher is more urgent). Vans are listed most urgent first. "
                "'charging' means the van is on a plug and receiving power. FCFS ignores the score and "
                "serves by arrival order, so watch for an urgent van that is 'waiting' while a less urgent one charges.")
+
+# ---------------- Tab 4: smart controller (NEW) ----------------
+with tab_smart:
+    smart_tab.show(seed, num_chargers, limit_kw, share_mode, runs)
