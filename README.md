@@ -48,7 +48,7 @@ A small web page (Streamlit) with four tabs:
 - **One rule:** one simulated day under the chosen rule: each van's battery over time, the station's power draw, and a table of the vans.
 - **Compare the four rules:** the same day under all four rules, with a summary, each van's final battery per rule, and a battery chart per rule.
 - **Inspect a minute:** pick a minute of the day and see every van's battery, score and status (charging or waiting) under each rule.
-- **Smart controller:** set what the owner cares about (vans leaving very low, vans leaving under 80%, waiting) and the AI picks a rule for the day. It is shown next to a readable decision tree and the slow "answer key", with each rule's real cost and the tree's reasoning in plain English.
+- **Smart controller:** set what the owner cares about (vans leaving very low, vans leaving under 80%, waiting) and the AI picks a rule for the day. It is shown next to a readable decision tree and the slow "answer key", with each rule's real cost and the tree's reasoning in plain English. A **50-day scoreboard** button replays 50 other days with the current settings and grades the AI against the answer key and against always using one fixed rule, so it can lose as well as win.
 
 The sidebar sets the number of plugs, the power limit, the sharing mode and the **day**. A day is one of 100 random sets of 8 vans, chosen by a number (the random seed); the same number always gives the same vans.
 
@@ -185,6 +185,7 @@ By what the owner cares about (extra cost, exam days only):
 - Its advantage over the answer key is speed: it decides from a few numbers instead of simulating four days.
 - My first attempt trained a classifier to guess the winning rule's name, and it did no better than always using Hybrid, because many days have near-ties. Predicting each rule's extra cost instead is what worked.
 - A wider menu (12 options, adding priority power sharing and different hybrid bonuses) cut the cost by about 8% on busy 14 kW days (about 3% on very packed ones) and made no difference when there was no power limit. I kept the four-rule menu for simplicity; the wider one is in `menu.py` and can be switched on in one line.
+- The dashboard's 50-day scoreboard also ignores gaps of 2 cost points or less (too small to matter), so its "within 1%" counts are a little kinder than the exam above. With 50 days, differences under about half a percentage point are noise.
 - The readable tree only looks at the station and the vans, not at the owner's dials, so it cannot react to them. The AI selector does.
 
 ## What I tried and rejected

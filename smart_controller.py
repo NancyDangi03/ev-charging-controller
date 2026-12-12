@@ -7,6 +7,7 @@ import os
 import joblib
 import pandas as pd
 
+from fleet import make_random_fleet
 from make_training_data import describe
 from selector import choose_option
 
@@ -65,3 +66,46 @@ def decide(fleet, plugs, limit_kw, weights, models):
 def answer_key(fleet, plugs, limit_kw, weights):
     # the slow "pretend first" check: plays every rule on a copy of the day
     return choose_option(fleet, plugs, limit_kw, weights=weights)
+
+
+FIXED_RULES = ["FCFS", "Sticky (score)", "Hybrid (30)", "Re-rank"]
+
+
+TIE_POINTS = 2.0   # a gap of 2 cost points or less is too small to matter (same size as CALM_MARGIN)
+
+
+def grade(pick_cost, best_cost):
+    # how good was a pick? within 1% (or a negligible gap), close (1-5%), or missed
+    gap = pick_cost - best_cost
+    if gap <= best_cost * 0.01 + TIE_POINTS + 1e-9:
+        return "within"
+    if gap <= best_cost * 0.05 + TIE_POINTS + 1e-9:
+        return "close"
+    return "missed"
+
+
+def scoreboard(plugs, limit_kw, weights, models, n_days=50, first_seed=100):
+    # runs n fresh days (seeds 100-149, not the 0-99 the sidebar offers) and grades every player
+    players = ["AI selector", "Readable tree"] + ["always " + r for r in FIXED_RULES]
+    totals = {p: {"cost": 0.0, "within": 0, "close": 0, "missed": 0} for p in players}
+    best_total = 0.0
+    for seed in range(first_seed, first_seed + n_days):
+        fleet = make_random_fleet(seed)
+        decision = decide(fleet, plugs, limit_kw, weights, models)
+        _, costs = answer_key(fleet, plugs, limit_kw, weights)
+        best = min(costs.values())
+        best_total += best
+        picks = {"AI selector": decision["pick"], "Readable tree": decision["tree_pick"]}
+        picks.update({"always " + r: r for r in FIXED_RULES})
+        for player, rule in picks.items():
+            cost = costs[rule]
+            totals[player]["cost"] += cost
+            totals[player][grade(cost, best)] += 1
+    rows = []
+    for player in players:
+        t = totals[player]
+        extra = (t["cost"] / best_total - 1) * 100 if best_total > 0 else 0.0
+        rows.append({"Player": player, "Extra cost vs best (%)": round(extra, 2),
+                     "Within 1%": t["within"], "Close (1-5%)": t["close"],
+                     "Missed (over 5%)": t["missed"]})
+    return {"rows": rows, "n_days": n_days}
