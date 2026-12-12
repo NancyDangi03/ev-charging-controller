@@ -24,9 +24,6 @@ print("--- Plug changes: 3 identical vans, 1 charger ---")
 for bonus in (0, 30, 100, 1000):
     print(bonus, count_plug_changes(bonus))
 
-print("Hybrid, 14 kW, equal   ", average_results(hybrid_equal, 3))
-print("Hybrid, 14 kW, priority", average_results(hybrid_priority, 3))
-
 fcfs_equal = dict(sticky=True, stick_bonus=0, rank_function=rank_fcfs,
                   station_limit_kw=14, share_mode="equal")
 fcfs_priority = dict(fcfs_equal, share_mode="priority")
